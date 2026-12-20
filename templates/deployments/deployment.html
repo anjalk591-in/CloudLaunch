@@ -1,0 +1,41 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="card shadow p-4 mx-auto" style="max-width:650px;">
+
+        <h2 class="mb-4">Create Deployment</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div class="mb-3">
+                <label class="form-label">Project</label>
+                {{ form.project }}
+                {{ form.project.errors }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Version</label>
+                {{ form.version }}
+                {{ form.version.errors }}
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Create Deployment
+            </button>
+
+            <a href="{% url 'deployment_list' %}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}
