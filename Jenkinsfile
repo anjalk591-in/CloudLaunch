@@ -5,6 +5,7 @@ pipeline {
     environment {
         DOCKER_IMAGE = 'anjal591/cloudops'
         IMAGE_TAG = "${BUILD_NUMBER}"
+        DEPLOY_DIR = '/home/ubuntu/cloudops-deployment'
     }
 
     options {
@@ -58,6 +59,7 @@ pipeline {
                 ]) {
                     sh '''
                         set +x
+
                         export DOCKER_CONFIG="$(mktemp -d)"
                         trap 'rm -rf "$DOCKER_CONFIG"' EXIT
 
@@ -72,11 +74,57 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploy Application') {
+            steps {
+                sh '''
+                    cd "$DEPLOY_DIR"
+
+                    docker compose up -d --wait db
+
+                    docker compose run --rm --no-deps web \
+                        python manage.py migrate --noinput
+
+                    docker compose up -d --no-build --pull never web
+
+                    docker compose ps
+                '''
+            }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                sh '''
+                    cd "$DEPLOY_DIR"
+
+                    docker compose exec -T web \
+                        python manage.py check
+
+                    for attempt in $(seq 1 15); do
+                        STATUS=$(curl -s -o /dev/null \
+                            -w "%{http_code}" \
+                            http://127.0.0.1:8000/accounts/login/ || true)
+
+                        if [ "$STATUS" = "200" ]; then
+                            echo "CloudOps application is healthy"
+                            exit 0
+                        fi
+
+                        echo "Waiting for application: $attempt"
+                        sleep 5
+                    done
+
+                    docker compose logs --tail=30 web
+                    exit 1
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'CloudOps pipeline completed successfully!'
+            echo 'CloudOps CI/CD pipeline completed successfully!'
+            echo 'Application deployed successfully on AWS EC2.'
         }
 
         failure {
