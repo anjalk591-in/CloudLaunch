@@ -1,15 +1,30 @@
+
+# Python virtual environments
 venv/
 .venv/
+
+# Python cache files
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
+
+# Git files
 .git/
 .gitignore
+
+# Environment variables and secrets
 .env
 .env.*
 *.env
+
+# IDE configuration
 .vscode/
 .idea/
+
+# Logs and local database
 *.log
 db.sqlite3
+
+# Terraform files
+terraform/
