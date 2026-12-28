@@ -1,0 +1,7 @@
+[cloudops_servers]
+cloudops-ec2 ansible_host=YOUR_EC2_PUBLIC_IP
+
+[cloudops_servers:vars]
+ansible_user=ubuntu
+ansible_ssh_private_key_file=~/.ssh/jenkins.pem
+ansible_python_interpreter=/usr/bin/python3

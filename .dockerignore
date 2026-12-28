@@ -28,3 +28,6 @@ db.sqlite3
 
 # Terraform files
 terraform/
+
+# Ansible configuration
+ansible/

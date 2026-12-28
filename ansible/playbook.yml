@@ -1,0 +1,75 @@
+
+---
+- name: Configure CloudOps AWS Server
+  hosts: cloudops_servers
+  become: true
+  gather_facts: true
+
+  tasks:
+
+    - name: Update APT package cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install essential packages
+      ansible.builtin.apt:
+        name:
+          - git
+          - curl
+          - unzip
+          - wget
+          - htop
+          - ca-certificates
+        state: present
+
+    - name: Verify Docker installation
+      ansible.builtin.command: docker --version
+      register: docker_version
+      changed_when: false
+
+    - name: Display Docker version
+      ansible.builtin.debug:
+        msg: "{{ docker_version.stdout }}"
+
+    - name: Check Docker service
+      ansible.builtin.command: systemctl is-active docker
+      changed_when: false
+
+    - name: Check Jenkins service
+      ansible.builtin.command: systemctl is-active jenkins
+      changed_when: false
+
+    - name: Create CloudOps automation directory
+      ansible.builtin.file:
+        path: /opt/cloudops
+        state: directory
+        owner: ubuntu
+        group: ubuntu
+        mode: '0755'
+
+    - name: Create server configuration information
+      ansible.builtin.copy:
+        dest: /opt/cloudops/server-info.txt
+        owner: ubuntu
+        group: ubuntu
+        mode: '0644'
+        content: |
+          Project: CloudOps
+          Managed by: Ansible
+          Hostname: {{ ansible_facts['hostname'] }}
+          Operating System: {{ ansible_facts['distribution'] }}
+          Docker: {{ docker_version.stdout }}
+
+    - name: Display running Docker containers
+      ansible.builtin.command: docker ps
+      register: running_containers
+      changed_when: false
+
+    - name: Show container information
+      ansible.builtin.debug:
+        var: running_containers.stdout_lines
+
+    - name: Display completion message
+      ansible.builtin.debug:
+        msg: "CloudOps server configuration completed successfully."
