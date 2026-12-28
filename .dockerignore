@@ -31,3 +31,5 @@ terraform/
 
 # Ansible configuration
 ansible/
+# Kubernetes configuration
+kubernetes/

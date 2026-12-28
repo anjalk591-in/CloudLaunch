@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloudops-config
+  namespace: cloudops
+data:
+  DB_NAME: "cloudops_db"
+  DB_USER: "cloudops_user"
+  DB_HOST: "mysql-service"
+  DB_PORT: "3306"
