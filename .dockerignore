@@ -33,3 +33,4 @@ terraform/
 ansible/
 # Kubernetes configuration
 kubernetes/
+helm/

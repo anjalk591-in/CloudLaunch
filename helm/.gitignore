@@ -1,0 +1,9 @@
+secret.yaml
+secrets.yaml
+values-secret.yaml
+values-secrets.yaml
+*.pem
+*.key
+.env
+.env.*
+*.tgz

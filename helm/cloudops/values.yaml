@@ -1,0 +1,41 @@
+
+replicaCount: 1
+
+image:
+  repository: anjal591/cloudops
+  tag: "6"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8000
+
+database:
+  name: cloudops_db
+  user: cloudops_user
+  host: mysql-service
+  port: 3306
+
+existingSecret: cloudops-secret
+
+mysql:
+  image: mysql:8.4
+  replicas: 1
+  persistence:
+    size: 2Gi
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "256Mi"
+    limits:
+      cpu: "1000m"
+      memory: "1Gi"
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "128Mi"
+  limits:
+    cpu: "500m"
+    memory: "512Mi"
