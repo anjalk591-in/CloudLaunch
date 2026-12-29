@@ -1,5 +1,7 @@
+
 apiVersion: apps/v1
 kind: Deployment
+
 metadata:
   name: cloudops-web
   namespace: cloudops
@@ -30,11 +32,29 @@ spec:
                 name: cloudops-config
 
           env:
+            # Database credentials
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: cloudops-secret
                   key: DB_PASSWORD
+
+            # Django secret key
+            - name: DJANGO_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: cloudops-secret
+                  key: DJANGO_SECRET_KEY
+
+            # Django security configuration
+            - name: DJANGO_DEBUG
+              value: "False"
+
+            - name: DJANGO_ALLOWED_HOSTS
+              value: "localhost,127.0.0.1"
+
+            - name: DJANGO_HTTPS_ENABLED
+              value: "False"
 
           resources:
             requests:

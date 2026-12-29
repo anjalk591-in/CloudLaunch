@@ -1,4 +1,8 @@
 
+# ==========================================
+# CloudOps - Docker Ignore Configuration
+# ==========================================
+
 # Python virtual environments
 venv/
 .venv/
@@ -8,6 +12,7 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
+.pytest_cache/
 
 # Git files
 .git/
@@ -17,6 +22,11 @@ __pycache__/
 .env
 .env.*
 *.env
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
 
 # IDE configuration
 .vscode/
@@ -26,13 +36,23 @@ __pycache__/
 *.log
 db.sqlite3
 
-# Terraform files
+# Generated static files
+staticfiles/
+
+# Terraform configuration
 terraform/
 
 # Ansible configuration
 ansible/
+
 # Kubernetes configuration
 kubernetes/
+
+# Helm charts
 helm/
+
+# Maven project
 maven/
+
+# Monitoring configuration
 monitoring/
