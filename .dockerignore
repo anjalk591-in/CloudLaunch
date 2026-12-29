@@ -35,3 +35,4 @@ ansible/
 kubernetes/
 helm/
 maven/
+monitoring/
