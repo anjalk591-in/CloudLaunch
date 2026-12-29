@@ -34,3 +34,4 @@ ansible/
 # Kubernetes configuration
 kubernetes/
 helm/
+maven/

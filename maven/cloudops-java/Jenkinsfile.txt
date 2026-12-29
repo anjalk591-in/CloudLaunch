@@ -1,0 +1,82 @@
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+        skipDefaultCheckout(true)
+    }
+
+    stages {
+        stage('Checkout Source Code') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Verify Environment') {
+            steps {
+                sh 'java -version'
+                sh 'mvn --version'
+            }
+        }
+
+        stage('Compile Application') {
+            steps {
+                dir('maven/cloudops-java') {
+                    sh 'mvn -B clean compile'
+                }
+            }
+        }
+
+        stage('Run Unit Tests') {
+            steps {
+                dir('maven/cloudops-java') {
+                    sh 'mvn -B test'
+                }
+            }
+        }
+
+        stage('Package Application') {
+            steps {
+                dir('maven/cloudops-java') {
+                    sh 'mvn -B package'
+                }
+            }
+        }
+
+        stage('Verify Application') {
+            steps {
+                dir('maven/cloudops-java') {
+                    sh '''
+                        java -cp target/cloudops-java-1.0-SNAPSHOT.jar com.cloudops.App
+                    '''
+                }
+            }
+        }
+
+        stage('Archive Artifacts') {
+            steps {
+                archiveArtifacts(
+                    artifacts: 'maven/cloudops-java/target/*.jar',
+                    fingerprint: true
+                )
+            }
+        }
+    }
+
+    post {
+        always {
+            junit testResults: 'maven/cloudops-java/target/surefire-reports/*.xml',
+                  allowEmptyResults: true
+        }
+
+        success {
+            echo 'Maven CI pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'Maven CI pipeline failed!'
+        }
+    }
+}
